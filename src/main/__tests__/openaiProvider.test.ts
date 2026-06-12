@@ -43,10 +43,11 @@ describe('OpenAIProvider', () => {
       expect(mockCreate).toHaveBeenCalledWith(
         expect.objectContaining({
           model: 'gpt-5.2',
-          max_tokens: 60,
+          max_completion_tokens: 60,
           messages: [{ role: 'user', content: 'Generate something' }],
         })
       )
+      expect(mockCreate.mock.calls[0][0]).not.toHaveProperty('max_tokens')
     })
 
     it('includes system message when provided', async () => {
@@ -62,13 +63,14 @@ describe('OpenAIProvider', () => {
 
       expect(mockCreate).toHaveBeenCalledWith(
         expect.objectContaining({
-          max_tokens: 200,
+          max_completion_tokens: 200,
           messages: [
             { role: 'system', content: 'Be concise' },
             { role: 'user', content: 'Test' },
           ],
         })
       )
+      expect(mockCreate.mock.calls[0][0]).not.toHaveProperty('max_tokens')
     })
 
     it('returns empty string when no content', async () => {
@@ -152,9 +154,10 @@ describe('OpenAIProvider', () => {
       expect(mockCreate).toHaveBeenCalledWith(
         expect.objectContaining({
           stream: true,
-          max_tokens: 512,
+          max_completion_tokens: 512,
         })
       )
+      expect(mockCreate.mock.calls[0][0]).not.toHaveProperty('max_tokens')
     })
 
     it('calls onError with friendly message on 401', async () => {

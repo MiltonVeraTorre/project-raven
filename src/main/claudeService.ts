@@ -8,6 +8,7 @@ import { createLogger } from './logger';
 import { TITLE_MAX_TOKENS, TITLE_TRANSCRIPT_SLICE, TITLE_MAX_LENGTH, TITLE_TRUNCATE_AT, TITLE_TRUNCATED_LENGTH, STREAM_MAX_TOKENS, AI_STREAM_TIMEOUT_MS, RAG_QUERY_TRANSCRIPT_SLICE, RAG_DEFAULT_TOP_K, CONVERSATION_HISTORY_LIMIT, TRANSCRIPT_LINE_LIMIT, SCREENSHOT_CAPTURE_DELAY_MS, SCREENSHOT_MAX_WIDTH, SCREENSHOT_MIN_WIDTH, SCREENSHOT_MIN_HEIGHT, SCREENSHOT_PREVIEW_WIDTH } from './constants';
 
 const log = createLogger('Claude');
+const proModule = (path: string): string => path
 
 interface ChatMessage {
   id: string;
@@ -34,7 +35,7 @@ let getServerActionPrompt: ((action: string) => Promise<string | null>) | null =
 async function loadProPromptService(): Promise<void> {
   if (!isProMode()) return
   try {
-    const mod = await import(/* @vite-ignore */ '../pro/main/promptService')
+    const mod = await import(proModule('../pro/main/promptService'))
     getServerSystemPrompt = mod.getServerSystemPrompt
     getServerActionPrompt = mod.getServerActionPrompt
   } catch (err) {

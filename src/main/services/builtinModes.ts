@@ -163,6 +163,10 @@ export function ensureActiveMode(): void {
   }
 }
 
+export function migrateGeneralAssistantPromptV21(): void {
+  // Pro builds may override this migration; OSS keeps bundled prompts unchanged.
+}
+
 /**
  * Reset a built-in mode to its default values
  */

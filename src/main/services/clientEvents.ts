@@ -37,6 +37,7 @@ import { createLogger } from '../logger'
 import { isProMode } from '../store'
 
 const log = createLogger('ClientEvents')
+const proModule = (path: string): string => path
 
 const FLUSH_INTERVAL_MS = 10_000
 const FLUSH_AT = 20
@@ -200,9 +201,7 @@ async function flush(): Promise<void> {
   buffer = []
   flushInFlight = true
   try {
-    const { isAuthenticated, _apiRequest: apiRequest } = await import(
-      /* @vite-ignore */ '../../pro/main/authService'
-    )
+    const { isAuthenticated, _apiRequest: apiRequest } = await import(proModule('../../pro/main/authService'))
     if (!isAuthenticated()) {
       // Don't drop the events on the floor if the user just isn't
       // signed in yet - put them back in front of any new events

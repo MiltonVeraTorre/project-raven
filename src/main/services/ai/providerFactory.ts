@@ -4,6 +4,7 @@ import { OpenAIProvider } from './openaiProvider';
 import { createLogger } from '../../logger';
 
 const log = createLogger('AI');
+const proModule = (path: string): string => path;
 
 let cachedProvider: AIProvider | null = null;
 let cachedConfigKey = '';
@@ -122,9 +123,7 @@ export async function getProProvider(): Promise<AIProvider> {
 
   if (cachedProProvider && cachedProKey === key) return cachedProProvider;
 
-  const { BackendProxyProvider } = await import(
-    /* @vite-ignore */ '../../../pro/main/backendProxyProvider'
-  );
+  const { BackendProxyProvider } = await import(proModule('../../../pro/main/backendProxyProvider'));
   cachedProProvider = new BackendProxyProvider(PRO_PROVIDER, model);
   cachedProKey = key;
   log.info(`Created proxy provider (deep): ${PRO_PROVIDER}/${model}`);
@@ -138,9 +137,7 @@ export async function getProFastProvider(): Promise<AIProvider> {
 
   if (cachedProProvider && cachedProKey === key) return cachedProProvider;
 
-  const { BackendProxyProvider } = await import(
-    /* @vite-ignore */ '../../../pro/main/backendProxyProvider'
-  );
+  const { BackendProxyProvider } = await import(proModule('../../../pro/main/backendProxyProvider'));
   cachedProProvider = new BackendProxyProvider(PRO_PROVIDER, model);
   cachedProKey = key;
   log.info(`Created proxy provider (fast): ${PRO_PROVIDER}/${model}`);
@@ -151,8 +148,6 @@ export async function getProFastProvider(): Promise<AIProvider> {
 export async function getProSystemProvider(): Promise<AIProvider> {
   const model = FAST_MODELS[PRO_PROVIDER];
 
-  const { BackendProxyProvider } = await import(
-    /* @vite-ignore */ '../../../pro/main/backendProxyProvider'
-  );
+  const { BackendProxyProvider } = await import(proModule('../../../pro/main/backendProxyProvider'));
   return new BackendProxyProvider(PRO_PROVIDER, model, { systemEndpoint: true });
 }

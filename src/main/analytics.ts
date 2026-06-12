@@ -11,6 +11,7 @@ import { getSetting, saveSetting } from './store'
 import { createLogger } from './logger'
 
 const log = createLogger('Analytics')
+const optionalModule = (path: string): string => path
 
 const POSTHOG_API_KEY = 'phc_PLACEHOLDER'
 const POSTHOG_HOST = 'https://us.i.posthog.com'
@@ -44,7 +45,7 @@ async function createPostHogClient(): Promise<PostHogClient | null> {
     return null
   }
   try {
-    const { PostHog } = await import('posthog-node')
+    const { PostHog } = await import(optionalModule('posthog-node'))
     const client = new PostHog(POSTHOG_API_KEY, {
       host: POSTHOG_HOST,
       flushAt: 10,

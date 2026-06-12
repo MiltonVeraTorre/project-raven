@@ -53,7 +53,7 @@ export class OpenAIProvider implements AIProvider {
     try {
       const stream = await client.chat.completions.create({
         model: this.model,
-        max_tokens: params.maxTokens ?? 1024,
+        max_completion_tokens: params.maxTokens ?? 1024,
         messages: openaiMessages,
         stream: true,
       });
@@ -96,7 +96,7 @@ export class OpenAIProvider implements AIProvider {
 
     const response = await client.chat.completions.create({
       model: this.model,
-      max_tokens: params.maxTokens ?? 60,
+      max_completion_tokens: params.maxTokens ?? 60,
       messages,
     });
 

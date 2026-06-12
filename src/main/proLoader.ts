@@ -14,6 +14,7 @@ import { databaseService } from './services/database'
 import { createDefaultMode, ensureActiveMode, migrateGeneralAssistantPromptV21 } from './services/builtinModes'
 
 const log = createLogger('ProLoader')
+const proModule = (path: string): string => path
 
 export async function initializeProFeatures(): Promise<void> {
   if (!isProMode()) {
@@ -22,14 +23,10 @@ export async function initializeProFeatures(): Promise<void> {
   }
 
   try {
-    const { registerSyncHandlers } = await import(
-      /* @vite-ignore */ '../pro/main/syncIpc'
-    )
+    const { registerSyncHandlers } = await import(proModule('../pro/main/syncIpc'))
     registerSyncHandlers()
 
-    const { registerAuthHandlers } = await import(
-      /* @vite-ignore */ '../pro/main/authIpc'
-    )
+    const { registerAuthHandlers } = await import(proModule('../pro/main/authIpc'))
     await registerAuthHandlers()
 
     // Seed built-in modes when a fresh account DB is created
@@ -40,8 +37,8 @@ export async function initializeProFeatures(): Promise<void> {
 
     // If user is already authenticated from a previous session,
     // switch to their account-specific database before loading any data
-    const { getCurrentUser } = await import(/* @vite-ignore */ '../pro/main/authService')
-    const { getBackendUrl } = await import(/* @vite-ignore */ '../pro/main/proEnv')
+    const { getCurrentUser } = await import(proModule('../pro/main/authService'))
+    const { getBackendUrl } = await import(proModule('../pro/main/proEnv'))
     const user = getCurrentUser()
     const backendUrl = getBackendUrl()
     if (user?.id && backendUrl) {
@@ -59,9 +56,7 @@ export async function initializeProFeatures(): Promise<void> {
     // later (e.g. on auth:login from authIpc.ts) is harmless.
     migrateGeneralAssistantPromptV21()
 
-    const { queueSessionForSync, processSyncQueue, pullAndMergeRemoteSessions, startPeriodicSync } = await import(
-      /* @vite-ignore */ '../pro/main/syncService'
-    )
+    const { queueSessionForSync, processSyncQueue, pullAndMergeRemoteSessions, startPeriodicSync } = await import(proModule('../pro/main/syncService'))
 
     sessionManager.setSyncFunction(queueSessionForSync)
 
@@ -93,9 +88,7 @@ export async function initializeProFeatures(): Promise<void> {
       // so calling it here is safe even on the
       // already-authenticated-since-last-boot path.
       try {
-        const { startWsConnector } = await import(
-          /* @vite-ignore */ '../pro/main/wsConnector'
-        )
+        const { startWsConnector } = await import(proModule('../pro/main/wsConnector'))
         startWsConnector({
           onConnect: () => {
             pullAndMergeRemoteSessions().catch((err) => log.debug('WS-onConnect catch-up session pull failed:', err))
@@ -108,9 +101,7 @@ export async function initializeProFeatures(): Promise<void> {
 
     // Initialize Recall AI Desktop SDK for premium audio capture
     try {
-      const { initRecallSdk, getRecallService } = await import(
-        /* @vite-ignore */ '../pro/main/recallService'
-      )
+      const { initRecallSdk, getRecallService } = await import(proModule('../pro/main/recallService'))
       const sdkReady = await initRecallSdk()
       if (sdkReady) {
         const recallService = getRecallService()
@@ -120,9 +111,7 @@ export async function initializeProFeatures(): Promise<void> {
         log.info('Recall SDK not available - will use native audio capture')
       }
 
-      const { registerRecallHandlers } = await import(
-        /* @vite-ignore */ '../pro/main/recallIpc'
-      )
+      const { registerRecallHandlers } = await import(proModule('../pro/main/recallIpc'))
       registerRecallHandlers()
     } catch (err) {
       log.warn('Recall SDK initialization failed (non-fatal):', err)

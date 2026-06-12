@@ -17,6 +17,7 @@ import { checkPermissionsForRecording, requestMicrophoneAccess } from './permiss
 import { createLogger } from './logger'
 
 const log = createLogger('Audio')
+const proModule = (path: string): string => path
 
 interface TranscriptionProvider {
   sendAudio(buffer: Buffer | ArrayBuffer, source: 'mic' | 'system'): void
@@ -449,9 +450,7 @@ export class AudioManager {
           phase: 'connecting',
           provider: 'assemblyai',
         })
-        const { AssemblyAITranscriptionService } = await import(
-          /* @vite-ignore */ '../pro/main/assemblyAITranscriptionService'
-        )
+        const { AssemblyAITranscriptionService } = await import(proModule('../pro/main/assemblyAITranscriptionService'))
         const aaiService = new AssemblyAITranscriptionService()
         aaiService.setWindows(this.dashboardWindow, this.overlayWindow)
         aaiService.setFallbackHandler(async () => {
@@ -504,9 +503,7 @@ export class AudioManager {
         let deepgramKey = getSetting('deepgramApiKey')
         if (!deepgramKey) {
           try {
-            const { fetchAndCacheDeepgramKey } = await import(
-              /* @vite-ignore */ '../pro/main/managedKeyService'
-            )
+            const { fetchAndCacheDeepgramKey } = await import(proModule('../pro/main/managedKeyService'))
             await fetchAndCacheDeepgramKey()
             deepgramKey = getSetting('deepgramApiKey')
           } catch {
@@ -619,9 +616,7 @@ export class AudioManager {
     resetAt?: string
   }> {
     try {
-      const { _apiRequest } = await import(
-        /* @vite-ignore */ '../pro/main/authService'
-      )
+      const { _apiRequest } = await import(proModule('../pro/main/authService'))
       const apiRequest = _apiRequest as <T>(path: string, options?: RequestInit) => Promise<T>
 
       const result = await apiRequest<Record<string, unknown>>(
@@ -704,9 +699,7 @@ export class AudioManager {
 
   private async tryStartRecallRecording(): Promise<boolean> {
     try {
-      const { isRecallSdkReady, getRecallService } = await import(
-        /* @vite-ignore */ '../pro/main/recallService'
-      )
+      const { isRecallSdkReady, getRecallService } = await import(proModule('../pro/main/recallService'))
 
       if (!isRecallSdkReady()) {
         log.info('Recall SDK not ready - using native capture')
@@ -748,9 +741,7 @@ export class AudioManager {
     // In pro mode, the Deepgram key comes from the backend. Ensure it's cached.
     if (!deepgramKey && isProMode()) {
       try {
-        const { fetchAndCacheDeepgramKey } = await import(
-          /* @vite-ignore */ '../pro/main/managedKeyService'
-        )
+        const { fetchAndCacheDeepgramKey } = await import(proModule('../pro/main/managedKeyService'))
         await fetchAndCacheDeepgramKey()
         deepgramKey = getSetting('deepgramApiKey')
       } catch {
@@ -777,9 +768,7 @@ export class AudioManager {
 
   private async rollbackSessionCount(): Promise<void> {
     try {
-      const { _apiRequest } = await import(
-        /* @vite-ignore */ '../pro/main/authService'
-      )
+      const { _apiRequest } = await import(proModule('../pro/main/authService'))
       const apiRequest = _apiRequest as <T>(path: string, options?: RequestInit) => Promise<T>
       await apiRequest('/api/proxy/rollback-session', { method: 'POST' })
       log.info('Session count rolled back after transcription failure')

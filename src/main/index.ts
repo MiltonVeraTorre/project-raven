@@ -141,6 +141,8 @@ ipcMain.on('sentry:capture-renderer-error', (_event, payload: {
 
 // Buffer any deep link URL that arrives before the async handler is registered
 let earlyOpenUrl: string | null = null
+const proDeepLinkModule = '../pro/main/deepLink'
+const proModule = (path: string): string => path
 app.on('open-url', (event, url) => {
   event.preventDefault()
   earlyOpenUrl = url
@@ -149,9 +151,7 @@ app.on('open-url', (event, url) => {
 // Register raven:// protocol + macOS open-url listener early (before app.whenReady)
 async function initDeepLinksEarly(): Promise<void> {
   try {
-    const { registerProtocol, registerOpenUrlHandler, handleDeepLink } = await import(
-      /* @vite-ignore */ '../pro/main/deepLink'
-    )
+    const { registerProtocol, registerOpenUrlHandler, handleDeepLink } = await import(proDeepLinkModule)
     registerProtocol()
     registerOpenUrlHandler()
     // Drain any URL that arrived before the handler was ready
@@ -168,9 +168,7 @@ void initDeepLinksEarly()
 // Single-instance lock + second-instance handler - must run AFTER app is ready
 async function initDeepLinksReady(): Promise<void> {
   try {
-    const { setupDeepLinkHandlers } = await import(
-      /* @vite-ignore */ '../pro/main/deepLink'
-    )
+    const { setupDeepLinkHandlers } = await import(proDeepLinkModule)
     setupDeepLinkHandlers()
   } catch {
     // src/pro/ not present - skip
@@ -578,7 +576,7 @@ app.whenReady().then(() => {
       // retries until the server actually loses the row. See the
       // modes counterpart for the long-form rationale.
       if (isProMode()) {
-        import(/* @vite-ignore */ '../pro/main/syncService')
+        import(proModule('../pro/main/syncService'))
           .then(async ({ deleteSessionFromBackend }) => {
             const confirmed = await deleteSessionFromBackend(id)
             if (confirmed) {
@@ -647,7 +645,7 @@ app.whenReady().then(() => {
 
   function syncModeToCloud(): void {
     if (!isProMode()) return
-    import(/* @vite-ignore */ '../pro/main/syncService')
+    import(proModule('../pro/main/syncService'))
       .then(({ pushModesToCloud }) => pushModesToCloud())
       .catch((err) => ipcLog.warn('Mode sync failed:', err))
   }
@@ -663,7 +661,7 @@ app.whenReady().then(() => {
   // boot.
   function deleteModeFromCloud(modeId: string): void {
     if (!isProMode()) return
-    import(/* @vite-ignore */ '../pro/main/syncService')
+    import(proModule('../pro/main/syncService'))
       .then(async ({ deleteModeFromBackend }) => {
         const confirmed = await deleteModeFromBackend(modeId)
         if (confirmed) {
@@ -765,7 +763,7 @@ app.whenReady().then(() => {
   ipcMain.handle('prompts:fetch-mode-template', async (_event, key: string) => {
     if (!isProMode()) return null
     try {
-      const { getServerModePrompt } = await import('../pro/main/promptService')
+      const { getServerModePrompt } = await import(proModule('../pro/main/promptService'))
       return await getServerModePrompt(key)
     } catch (error) {
       ipcLog.debug('prompts:fetch-mode-template error:', error)
@@ -809,7 +807,7 @@ app.whenReady().then(() => {
       })
 
       if (isProMode()) {
-        import(/* @vite-ignore */ '../pro/main/syncService')
+        import(proModule('../pro/main/syncService'))
           .then(({ pushContextToCloud }) => pushContextToCloud(modeId))
           .catch((err) => ipcLog.warn('Context cloud sync failed:', err))
       }
@@ -846,7 +844,7 @@ app.whenReady().then(() => {
       // leave it unconfirmed and let runSyncCycle retry. See the
       // mode/session equivalents for the full rationale.
       if (isProMode() && result) {
-        import(/* @vite-ignore */ '../pro/main/syncService')
+        import(proModule('../pro/main/syncService'))
           .then(async ({ deleteContextFileFromCloud }) => {
             const confirmed = await deleteContextFileFromCloud(modeId, fileId)
             if (confirmed) {
@@ -1010,7 +1008,7 @@ app.whenReady().then(() => {
     // In Pro mode, try AssemblyAI first
     if (isProMode()) {
       try {
-        const { _apiRequest: apiRequest } = await import(/* @vite-ignore */ '../pro/main/authService')
+        const { _apiRequest: apiRequest } = await import(proModule('../pro/main/authService'))
         const result = await (apiRequest as <T>(path: string, options?: RequestInit) => Promise<T>)<{
           token?: string; expiresIn?: number; error?: string
         }>('/api/proxy/transcription-token', { method: 'POST' })
@@ -1193,7 +1191,7 @@ app.whenReady().then(() => {
 
   app.on('browser-window-focus', () => {
     if (!isProMode()) return
-    import(/* @vite-ignore */ '../pro/main/syncService')
+    import(proModule('../pro/main/syncService'))
       .then(({ triggerBackgroundSync }) => triggerBackgroundSync())
       .catch(() => {})
   })
@@ -1217,7 +1215,7 @@ app.on('before-quit', () => {
   // audioManager above - we don't want to block quit, just give the SDK
   // a chance to tear down cleanly.
   if (isProMode()) {
-    import(/* @vite-ignore */ '../pro/main/recallService')
+    import(proModule('../pro/main/recallService'))
       .then(async ({ getRecallService, isRecallSdkReady }) => {
         if (isRecallSdkReady()) {
           await getRecallService().shutdown()
